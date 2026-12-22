@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --folha-pauta: rgba(203, 213, 225, 0.72);
+  }
+
+  .dark {
+    --folha-pauta: rgba(51, 65, 85, 0.55);
+  }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  .font-serif-academic {
+    font-family: 'Source Serif 4', Georgia, Cambria, 'Times New Roman', serif;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-break-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-reset-container {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    background: #ffffff !important;
+  }
+
+  .print-texto-analisado {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    line-height: 1.85 !important;
+    overflow: visible !important;
+  }
+
+  .print-mark {
+    background-color: #fef08a !important;
+    color: #0f172a !important;
+    border-bottom: 1.5px solid #d97706 !important;
+    border-radius: 3px !important;
+    padding: 0 2px !important;
+    box-shadow: none !important;
+    -webkit-box-decoration-break: clone !important;
+    box-decoration-break: clone !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .print-mark-badge {
+    display: inline-block !important;
+    vertical-align: baseline !important;
+    position: static !important;
+    margin-left: 3px !important;
+    padding: 0 4px !important;
+    font-size: 9px !important;
+    line-height: 1.35 !important;
+    font-weight: 700 !important;
+    background-color: #b91c1c !important;
+    color: #ffffff !important;
+    border-radius: 9999px !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}

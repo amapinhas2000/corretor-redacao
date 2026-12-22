@@ -1,0 +1,205 @@
+{
+  "versao": "1.0.0",
+  "generos": {
+    "dissertativo_argumentativo": {
+      "id": "dissertativo_argumentativo",
+      "nome": "Dissertativo-argumentativo em prosa",
+      "resumo": "Texto em prosa que defende uma tese com repertório sociocultural e propõe intervenção completa para o problema.",
+      "exigeTitulo": false,
+      "exigeCondicoesProducao": false,
+      "tipoContexto": "padrao",
+      "checklistEstrutural": [
+        "Tese clara apresentada logo na introdução em defesa de um ponto de vista",
+        "Desenvolvimento argumentativo consistente com repertório sociocultural legitimado, pertinente e produtivo",
+        "Coesão expressiva entre parágrafos e dentro deles com operadores argumentativos",
+        "Proposta de intervenção na conclusão contendo os 5 elementos válidos (ação, agente, meio/modo, efeito e detalhamento) e respeito aos direitos humanos"
+      ]
+    },
+    "artigo_opiniao": {
+      "id": "artigo_opiniao",
+      "nome": "Artigo de opinião",
+      "resumo": "Texto jornalístico-argumentativo assinado que apresenta posicionamento autoral sobre tema polêmico atual.",
+      "exigeTitulo": true,
+      "exigeCondicoesProducao": true,
+      "tipoContexto": "padrao",
+      "checklistEstrutural": [
+        "Título obrigatório, atrativo e coerente com o ponto de vista defendido",
+        "Contextualização do tema atual e tese explícita",
+        "Argumentos consistentes sustentados por fatos, dados ou leitura crítica dos textos de apoio",
+        "Contra-argumentação ou posicionamento autoral marcado (sem modelo engessado de proposta de intervenção do ENEM)",
+        "Conclusão coerente e assinatura apenas se o comando da proposta exigir"
+      ]
+    },
+    "carta_solicitacao": {
+      "id": "carta_solicitacao",
+      "nome": "Carta de solicitação",
+      "resumo": "Correspondência formal dirigida a uma autoridade ou instituição apresentando um pedido fundamentado.",
+      "exigeTitulo": false,
+      "exigeCondicoesProducao": true,
+      "tipoContexto": "carta",
+      "checklistEstrutural": [
+        "Local e data no cabeçalho",
+        "Vocativo adequado ao grau de formalidade do destinatário (autoridade ou instituição)",
+        "Apresentação clara do remetente e do seu papel social",
+        "Pedido objetivo e fundamentado com argumentos consistentes",
+        "Despedida formal (ex.: Atenciosamente / Respeitosamente) e assinatura exatamente conforme o comando (nunca usar nome real)"
+      ]
+    },
+    "carta_aberta": {
+      "id": "carta_aberta",
+      "nome": "Carta aberta",
+      "resumo": "Documento público de caráter persuasivo dirigido a autoridades ou à sociedade sobre questão de interesse coletivo.",
+      "exigeTitulo": true,
+      "exigeCondicoesProducao": true,
+      "tipoContexto": "carta",
+      "checklistEstrutural": [
+        "Título explícito identificando o gênero e o destinatário (ex.: 'Carta aberta à população / às autoridades...')",
+        "Local e data (quando aplicável ao comando)",
+        "Vocativo coletivo ou dirigido a uma autoridade com foco no interesse público",
+        "Exposição clara do problema, argumentos de impacto social e apelo coletivo",
+        "Fecho adequado e assinatura coletiva/fictícia exatamente conforme o comando"
+      ]
+    },
+    "carta_leitor": {
+      "id": "carta_leitor",
+      "nome": "Carta do leitor",
+      "resumo": "Texto breve enviado a um veículo de comunicação reagindo a uma matéria, artigo ou edição publicada.",
+      "exigeTitulo": false,
+      "exigeCondicoesProducao": true,
+      "tipoContexto": "carta",
+      "checklistEstrutural": [
+        "Referência explícita à matéria, artigo ou edição lida no veículo",
+        "Vocativo ou saudação adequada à redação/leitores do veículo",
+        "Posicionamento crítico claro (elogio, crítica, contestação ou sugestão)",
+        "Argumentação breve e objetiva sustentando a opinião",
+        "Despedida e assinatura/localização conforme o comando da proposta"
+      ]
+    },
+    "comentario_critico": {
+      "id": "comentario_critico",
+      "nome": "Comentário crítico",
+      "resumo": "Análise opinativa e fundamentada em diálogo direto com um texto, notícia ou obra motivadora.",
+      "exigeTitulo": false,
+      "exigeCondicoesProducao": true,
+      "tipoContexto": "comentario",
+      "checklistEstrutural": [
+        "Diálogo direto com o texto, notícia ou postagem motivadora",
+        "Posicionamento crítico claro, objetivo e bem argumentado",
+        "Registro adequado ao suporte de circulação sem perder a clareza e a norma exigida pela banca",
+        "Assinatura ou identificação apenas se solicitada pelo comando"
+      ]
+    },
+    "comentario_rede_social": {
+      "id": "comentario_rede_social",
+      "nome": "Comentário de rede social",
+      "resumo": "Interação argumentativa em resposta a uma publicação digital, combinando objetividade e adequação ao meio.",
+      "exigeTitulo": false,
+      "exigeCondicoesProducao": true,
+      "tipoContexto": "comentario",
+      "checklistEstrutural": [
+        "Diálogo direto com a postagem ou matéria publicada na rede social",
+        "Posicionamento objetivo e argumentado em defesa de um ponto de vista",
+        "Linguagem adequada ao ambiente digital sem perder clareza, respeito e a norma-padrão exigida pela banca",
+        "Identificação/perfil fictício apenas se previsto no comando"
+      ]
+    },
+    "resposta_interpretativo_argumentativa": {
+      "id": "resposta_interpretativo_argumentativa",
+      "nome": "Resposta interpretativo-argumentativa",
+      "resumo": "Resposta discursiva direta a uma questão proposta, articulando leitura crítica dos textos de apoio e argumentação.",
+      "exigeTitulo": false,
+      "exigeCondicoesProducao": true,
+      "tipoContexto": "padrao",
+      "checklistEstrutural": [
+        "Resposta direta e objetiva à pergunta ou ao comando proposto, sem rodeios",
+        "Retomada produtiva e crítica das ideias dos textos de apoio sem cópia literal",
+        "Justificativa argumentativa consistente e coerente do início ao fim",
+        "Ausência de título ou assinatura fora do que o comando solicitar"
+      ]
+    },
+    "resposta_argumentativa": {
+      "id": "resposta_argumentativa",
+      "nome": "Resposta argumentativa",
+      "resumo": "Texto discursivo que responde diretamente a uma pergunta problematizadora com base nos textos de apoio.",
+      "exigeTitulo": false,
+      "exigeCondicoesProducao": true,
+      "tipoContexto": "padrao",
+      "checklistEstrutural": [
+        "Resposta direta e inequívoca à pergunta central do comando",
+        "Articulação produtiva com os textos de apoio sem copiar trechos literais",
+        "Desenvolvimento de argumentos claros e progressão lógica",
+        "Registro formal adequado sem forçar proposta de intervenção estilo ENEM"
+      ]
+    },
+    "editorial": {
+      "id": "editorial",
+      "nome": "Editorial",
+      "resumo": "Texto opinativo institucional que expressa a posição oficial de um jornal, revista ou portal sobre fato relevante.",
+      "exigeTitulo": true,
+      "exigeCondicoesProducao": true,
+      "tipoContexto": "padrao",
+      "checklistEstrutural": [
+        "Título jornalístico claro e alinhado à tese institucional",
+        "Voz institucional em 3ª pessoa ou 1ª pessoa do plural representando o veículo",
+        "Posicionamento firme e fundamentado sobre tema atual de interesse público",
+        "Argumentação consistente e conclusão enfática sem assinatura pessoal"
+      ]
+    },
+    "manifesto": {
+      "id": "manifesto",
+      "nome": "Manifesto",
+      "resumo": "Declaração pública coletiva que denuncia um problema ou reivindica direitos e mudanças sociais.",
+      "exigeTitulo": true,
+      "exigeCondicoesProducao": true,
+      "tipoContexto": "carta",
+      "checklistEstrutural": [
+        "Título declarativo expressando a causa ou reivindicação",
+        "Apresentação do grupo, movimento ou coletivo que assina o manifesto",
+        "Denúncia ou reivindicação coletiva em tom firme e persuasivo",
+        "Bloco ou sequência clara de exigências, propostas ou compromissos",
+        "Assinatura coletiva conforme o comando da proposta"
+      ]
+    },
+    "relato_cronica_argumentativa": {
+      "id": "relato_cronica_argumentativa",
+      "nome": "Relato / Crônica argumentativa",
+      "resumo": "Texto que parte de uma cena cotidiana ou vivência para construir uma reflexão crítica sobre tema social.",
+      "exigeTitulo": true,
+      "exigeCondicoesProducao": true,
+      "tipoContexto": "padrao",
+      "checklistEstrutural": [
+        "Título adequado ao tom reflexivo do texto",
+        "Recorte de situação cotidiana ou vivência articulada a uma reflexão crítica",
+        "Progressão equilibrada entre narrativa/relato e posicionamento argumentativo",
+        "Adequação ao registro e ao veículo indicados no comando"
+      ]
+    },
+    "resumo": {
+      "id": "resumo",
+      "nome": "Resumo",
+      "resumo": "Síntese fiel e concisa das ideias principais de um texto-base, escrita com palavras próprias e sem opinião pessoal.",
+      "exigeTitulo": false,
+      "exigeCondicoesProducao": false,
+      "tipoContexto": "padrao",
+      "checklistEstrutural": [
+        "Fidelidade rigorosa às ideias centrais e à progressão do texto-base",
+        "Paráfrase autoral com palavras próprias, evitando cópia literal de trechos",
+        "Concisão, clareza e articulação coesa entre as ideias sintetizadas",
+        "Ausência total de opiniões pessoais ou informações externas não presentes no original"
+      ]
+    },
+    "outro": {
+      "id": "outro",
+      "nome": "Outro gênero (personalizado)",
+      "resumo": "Permite informar manualmente qualquer outro gênero textual cobrado em editais específicos.",
+      "exigeTitulo": false,
+      "exigeCondicoesProducao": true,
+      "tipoContexto": "personalizado",
+      "checklistEstrutural": [
+        "Atendimento rigoroso às convenções estruturais do gênero informado manualmente",
+        "Adequação da linguagem e do registro ao interlocutor e ao veículo de circulação",
+        "Coerência entre tema, propósito comunicativo e condições de produção do comando"
+      ]
+    }
+  }
+}

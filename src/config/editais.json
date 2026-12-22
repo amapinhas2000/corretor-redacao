@@ -1,0 +1,244 @@
+{
+  "versao": "1.0.0",
+  "bancas": {
+    "ENEM": {
+      "id": "ENEM",
+      "nome": "ENEM",
+      "nome_completo": "Exame Nacional do Ensino Médio",
+      "edital_referencia": "Matriz de Referência de Redação do ENEM (INEP)",
+      "nota_maxima": 1000,
+      "tipo_pontuacao": "degraus",
+      "degraus_por_criterio": [0, 40, 80, 120, 160, 200],
+      "valores_inteiros": true,
+      "eliminacao": {
+        "elimina_com_nota_zero": false,
+        "nota_minima_nao_eliminatoria": null,
+        "observacao": "Nota zero impede a participação em programas como SiSU, ProUni e FIES e pode eliminar em processos seletivos específicos."
+      },
+      "limites_linhas": {
+        "minimo": 8,
+        "maximo": 30,
+        "rigido": true,
+        "ate_linhas_nota_zero": 7,
+        "desconta_copia_textos_apoio": true,
+        "regra_detalhada": "Mínimo de 8 e máximo de 30 linhas. Texto com até 7 linhas autorais (descontadas linhas copiadas dos textos motivadores) recebe nota zero."
+      },
+      "exige_condicoes_producao": false,
+      "generos": [
+        "Dissertativo-argumentativo em prosa"
+      ],
+      "generos_ids": [
+        "dissertativo_argumentativo"
+      ],
+      "generos_secundarios_ids": [],
+      "criterios": [
+        {
+          "codigo": "C1",
+          "nome": "Domínio da modalidade escrita formal da língua portuguesa",
+          "nota_maxima": 200,
+          "degraus": [0, 40, 80, 120, 160, 200]
+        },
+        {
+          "codigo": "C2",
+          "nome": "Compreensão da proposta de redação e aplicação de conceitos das várias áreas de conhecimento",
+          "nota_maxima": 200,
+          "degraus": [0, 40, 80, 120, 160, 200]
+        },
+        {
+          "codigo": "C3",
+          "nome": "Seleção, relação, organização e interpretação de informações, fatos, opiniões e argumentos",
+          "nota_maxima": 200,
+          "degraus": [0, 40, 80, 120, 160, 200]
+        },
+        {
+          "codigo": "C4",
+          "nome": "Conhecimento dos mecanismos linguísticos necessários para a construção da argumentação",
+          "nota_maxima": 200,
+          "degraus": [0, 40, 80, 120, 160, 200]
+        },
+        {
+          "codigo": "C5",
+          "nome": "Elaboração de proposta de intervenção para o problema abordado, respeitando os direitos humanos",
+          "nota_maxima": 200,
+          "degraus": [0, 40, 80, 120, 160, 200]
+        }
+      ],
+      "criterios_nota_zero": [
+        "Fuga total ao tema proposto",
+        "Não atendimento ao tipo textual dissertativo-argumentativo em prosa",
+        "Texto insuficiente: até 7 linhas autorais (desconsideradas linhas copiadas dos textos motivadores)",
+        "Folha de redação entregue em branco",
+        "Cópia integral dos textos motivadores",
+        "Formas propositais de anulação (desenhos, impropérios, sinais gráficos estranhos ou parte deliberadamente desconectada do tema)",
+        "Texto escrito predominantemente em língua estrangeira",
+        "Assinatura, nome, rubrica ou qualquer forma de identificação fora do local apropriado"
+      ],
+      "regras_especiais": {
+        "violacao_direitos_humanos": "A violação aos direitos humanos na proposta de intervenção zera apenas a Competência 5 (C5), não zerando a redação inteira."
+      }
+    },
+    "UNESPAR": {
+      "id": "UNESPAR",
+      "nome": "UNESPAR",
+      "nome_completo": "Universidade Estadual do Paraná",
+      "edital_referencia": "Edital 039/2026 - Vestibular 2027",
+      "nota_maxima": 10,
+      "multiplicador_media": 100,
+      "peso_media_final": 3,
+      "tipo_pontuacao": "decimal",
+      "valores_inteiros": false,
+      "eliminacao": {
+        "elimina_com_nota_zero": true,
+        "nota_minima_nao_eliminatoria": 0.01,
+        "observacao": "Nota zero na redação elimina o candidato do processo seletivo. A nota (0 a 10) é multiplicada por 100 e possui peso 3 na média final."
+      },
+      "limites_linhas": {
+        "minimo": 15,
+        "maximo": 20,
+        "rigido": true,
+        "desconta_copia_textos_apoio": true,
+        "regra_detalhada": "Limite rígido de 15 a 20 linhas."
+      },
+      "exige_condicoes_producao": true,
+      "generos": [
+        "Carta aberta",
+        "Carta de solicitação",
+        "Comentário crítico",
+        "Resposta interpretativo-argumentativa",
+        "Artigo de opinião"
+      ],
+      "generos_ids": [
+        "carta_aberta",
+        "carta_solicitacao",
+        "comentario_critico",
+        "resposta_interpretativo_argumentativa",
+        "artigo_opiniao"
+      ],
+      "generos_secundarios_ids": [
+        "carta_leitor",
+        "editorial",
+        "manifesto",
+        "relato_cronica_argumentativa",
+        "resumo",
+        "outro"
+      ],
+      "criterios": [
+        {
+          "codigo": "U1",
+          "nome": "Atendimento ao tema",
+          "nota_maxima": 2.5
+        },
+        {
+          "codigo": "U2",
+          "nome": "Aspectos linguísticos e estrutura do gênero",
+          "nota_maxima": 2.5
+        },
+        {
+          "codigo": "U3",
+          "nome": "Condições de produção da proposta",
+          "nota_maxima": 2.5
+        },
+        {
+          "codigo": "U4",
+          "nome": "Norma-padrão e articulação textual",
+          "nota_maxima": 2.5
+        }
+      ],
+      "criterios_nota_zero": [
+        "Fuga total ao tema",
+        "Desatendimento ao gênero textual solicitado",
+        "Folha de redação em branco ou texto ilegível",
+        "Identificação do candidato fora do local permitido",
+        "Descumprimento crítico das condições mínimas de extensão e autoria"
+      ],
+      "regras_especiais": {
+        "composicao_nota": "Nota de 0 a 10 (soma de U1 a U4, até 2,5 pontos cada), multiplicada por 100 e aplicada com peso 3 na média final.",
+        "condicoes_producao": "O texto deve respeitar rigorosamente o interlocutor, a assinatura/papel social, o veículo de circulação e o propósito comunicativo definidos no comando da proposta."
+      }
+    },
+    "UEM": {
+      "id": "UEM",
+      "nome": "UEM",
+      "nome_completo": "Universidade Estadual de Maringá",
+      "edital_referencia": "Edital nº 011/2026-CVU - Vestibular / PAS",
+      "nota_maxima": 120,
+      "tipo_pontuacao": "inteiro",
+      "valores_inteiros": true,
+      "eliminacao": {
+        "elimina_com_nota_zero": true,
+        "elimina_abaixo_de": null,
+        "corte_pas": 24,
+        "nota_minima_nao_eliminatoria": 1,
+        "observacao": "No Vestibular (Edital nº 011/2026-CVU), nota zero elimina. No PAS/UEM, nota inferior a 24 pontos (20%) elimina."
+      },
+      "limites_linhas": {
+        "minimo": 15,
+        "maximo": 22,
+        "rigido": true,
+        "desconta_copia_textos_apoio": true,
+        "regra_detalhada": "Limite de 15 a 22 linhas, descontando linhas copiadas dos textos de apoio."
+      },
+      "exige_condicoes_producao": true,
+      "generos": [
+        "Artigo de opinião",
+        "Carta aberta",
+        "Carta de solicitação",
+        "Resposta argumentativa",
+        "Comentário de rede social"
+      ],
+      "generos_ids": [
+        "artigo_opiniao",
+        "carta_aberta",
+        "carta_solicitacao",
+        "resposta_argumentativa",
+        "comentario_rede_social"
+      ],
+      "generos_secundarios_ids": [
+        "carta_leitor",
+        "editorial",
+        "manifesto",
+        "resumo",
+        "relato_cronica_argumentativa",
+        "outro"
+      ],
+      "criterios": [
+        {
+          "codigo": "M1",
+          "nome": "Temática e leitura dos textos de apoio",
+          "eixo": "Conteúdo",
+          "nota_maxima": 30
+        },
+        {
+          "codigo": "M2",
+          "nome": "Atendimento ao comando e adequação ao gênero",
+          "eixo": "Conteúdo",
+          "nota_maxima": 30
+        },
+        {
+          "codigo": "M3",
+          "nome": "Organização textual",
+          "eixo": "Forma",
+          "nota_maxima": 30
+        },
+        {
+          "codigo": "M4",
+          "nome": "Desempenho linguístico",
+          "eixo": "Forma",
+          "nota_maxima": 30
+        }
+      ],
+      "criterios_nota_zero": [
+        "Fuga total ao tema",
+        "Não atendimento ao gênero textual solicitado",
+        "Folha de redação em branco",
+        "Cópia integral dos textos de apoio",
+        "Texto com extensão abaixo do mínimo após desconto de trechos copiados dos textos de apoio",
+        "Assinatura ou marca de identificação fora das instruções do comando"
+      ],
+      "regras_especiais": {
+        "divisao_eixos": "Os 4 critérios dividem-se igualmente entre Conteúdo (M1 e M2, até 60 pontos) e Forma (M3 e M4, até 60 pontos), sempre em valores inteiros.",
+        "desconto_copia": "Linhas copiadas dos textos de apoio são descontadas na verificação do limite mínimo de 15 linhas."
+      }
+    }
+  }
+}
