@@ -203,55 +203,53 @@ export default function ResultadoCorrecao({
         )}
       </div>
 
-      {/* Barra de ações no topo */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-2">
+      {/* Barra de ações no topo (grid organizado no mobile) */}
+      <div className="no-print grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-between">
+        <button
+          type="button"
+          onClick={onEditar}
+          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 hover:text-slate-900 cursor-pointer dark:border-slate-800 dark:bg-[#111827] dark:text-slate-200 dark:hover:bg-slate-800"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Editar redação
+        </button>
+
+        {!confirmandoNova ? (
           <button
             type="button"
-            onClick={onEditar}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 hover:text-slate-900 cursor-pointer dark:border-slate-800 dark:bg-[#111827] dark:text-slate-200 dark:hover:bg-slate-800"
+            onClick={() => setConfirmandoNova(true)}
+            className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 shadow-2xs transition hover:bg-slate-50 hover:text-slate-900 cursor-pointer dark:border-slate-800 dark:bg-[#111827] dark:text-slate-300 dark:hover:bg-slate-800"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Editar redação
+            <RotateCcw className="h-3.5 w-3.5" />
+            Nova redação
           </button>
-
-          {!confirmandoNova ? (
+        ) : (
+          <div className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs shadow-2xs dark:border-slate-700 dark:bg-[#111827]">
+            <span className="text-slate-600 dark:text-slate-300">Limpar?</span>
             <button
               type="button"
-              onClick={() => setConfirmandoNova(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-600 shadow-2xs transition hover:bg-slate-50 hover:text-slate-900 cursor-pointer dark:border-slate-800 dark:bg-[#111827] dark:text-slate-300 dark:hover:bg-slate-800"
+              onClick={() => {
+                setConfirmandoNova(false);
+                onNovaRedacao();
+              }}
+              className="rounded-lg bg-red-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-red-700 cursor-pointer"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Nova redação
+              Sim
             </button>
-          ) : (
-            <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs shadow-2xs dark:border-slate-700 dark:bg-[#111827]">
-              <span className="text-slate-600 dark:text-slate-300">Limpar?</span>
-              <button
-                type="button"
-                onClick={() => {
-                  setConfirmandoNova(false);
-                  onNovaRedacao();
-                }}
-                className="rounded-lg bg-red-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-red-700 cursor-pointer"
-              >
-                Sim
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmandoNova(false)}
-                className="rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50 cursor-pointer dark:border-slate-700 dark:text-slate-300"
-              >
-                Não
-              </button>
-            </div>
-          )}
-        </div>
+            <button
+              type="button"
+              onClick={() => setConfirmandoNova(false)}
+              className="rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50 cursor-pointer dark:border-slate-700 dark:text-slate-300"
+            >
+              Não
+            </button>
+          </div>
+        )}
 
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#1D4ED8] cursor-pointer dark:bg-blue-500 dark:hover:bg-blue-400"
+          className="col-span-2 inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#1D4ED8] cursor-pointer sm:col-span-1 sm:ml-auto dark:bg-blue-500 dark:hover:bg-blue-400"
         >
           <Printer className="h-3.5 w-3.5" />
           Exportar PDF
@@ -335,9 +333,9 @@ export default function ResultadoCorrecao({
         aria-labelledby="nota-principal-heading"
         className="print-break-avoid rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7 dark:border-slate-800 dark:bg-[#111827] print:bg-white"
       >
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col-reverse items-center justify-between gap-4 text-center sm:flex-row sm:items-start sm:text-left">
+          <div className="flex flex-col items-center sm:items-start">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
               <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${theme.badge}`}>
                 {resultado.banca}
               </span>
@@ -352,7 +350,7 @@ export default function ResultadoCorrecao({
               </span>
             </div>
 
-            <div className="mt-3 flex items-baseline gap-2">
+            <div className="mt-3 flex items-baseline justify-center gap-2 sm:justify-start">
               <h2
                 id="nota-principal-heading"
                 className="text-4xl font-extrabold tracking-tight tabular-nums text-slate-900 sm:text-5xl dark:text-white print:text-slate-900"
@@ -365,7 +363,7 @@ export default function ResultadoCorrecao({
             </div>
           </div>
 
-          <div className="flex flex-col items-start gap-2 sm:items-end">
+          <div className="flex flex-col items-center gap-2 sm:items-end">
             <AnelAproveitamentoSVG percentual={percentual} strokeClass={status.strokeClass} />
 
             {resultado.banca === 'UNESPAR' && typeof resultado.nota_convertida === 'number' && (

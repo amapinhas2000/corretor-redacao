@@ -19,7 +19,7 @@ export default function BancaSelector({ bancas, bancaSelecionada, onSelect }) {
       <div
         role="tablist"
         aria-label="Bancas de vestibular"
-        className="grid grid-cols-1 gap-3.5 sm:grid-cols-3"
+        className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3.5"
       >
         {bancas.map((banca) => {
           const ativa = banca.id === bancaSelecionada.id;
@@ -33,27 +33,27 @@ export default function BancaSelector({ bancas, bancaSelecionada, onSelect }) {
               role="tab"
               aria-selected={ativa}
               onClick={() => onSelect(banca.id)}
-              className={`group relative flex flex-col justify-between rounded-2xl border p-4 text-left transition-all duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0B1120] ${
+              className={`group relative flex flex-col justify-between rounded-2xl border p-3 text-left transition-all duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 sm:p-4 dark:focus-visible:ring-offset-[#0B1120] ${
                 ativa
                   ? theme.cardAtivo
                   : 'border-slate-200 bg-white shadow-sm hover:-translate-y-0.5 hover:border-slate-300 hover:shadow dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-700'
               }`}
             >
               <div>
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
+                <div className="flex items-center justify-between gap-2 sm:items-start">
+                  <div className="flex min-w-0 items-center gap-2.5">
                     <span
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-colors sm:h-9 sm:w-9 ${
                         ativa ? theme.iconBoxAtivo : theme.iconBoxInativo
                       }`}
                     >
-                      <Icone className="h-4.5 w-4.5" />
+                      <Icone className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
                     </span>
-                    <div>
-                      <h3 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-bold tracking-tight text-slate-900 sm:text-base dark:text-white">
                         {banca.nome}
                       </h3>
-                      <p className="line-clamp-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                      <p className="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
                         {banca.nome_completo}
                       </p>
                     </div>
@@ -68,12 +68,12 @@ export default function BancaSelector({ bancas, bancaSelecionada, onSelect }) {
                   )}
                 </div>
 
-                <p className="mt-2.5 line-clamp-1 text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="mt-2 hidden truncate text-[11px] text-slate-500 sm:block dark:text-slate-400">
                   {banca.edital_referencia}
                 </p>
               </div>
 
-              <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-slate-200/70 pt-3 text-xs dark:border-slate-800">
+              <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-slate-200/70 pt-2 text-xs sm:mt-3.5 sm:pt-3 dark:border-slate-800">
                 <span className={`font-semibold ${ativa ? theme.textoDestaque : 'text-slate-700 dark:text-slate-200'}`}>
                   {formatarEscalaCurta(banca)}
                 </span>

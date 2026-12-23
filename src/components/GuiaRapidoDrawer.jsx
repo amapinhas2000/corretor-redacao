@@ -307,7 +307,7 @@ export default function GuiaRapidoDrawer({ aberto, onFechar, banca, generoConfig
       onClick={onFechar}
     >
       <aside
-        className="flex h-full w-full max-w-md flex-col border-l border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-[#111827]"
+        className="flex h-[100dvh] w-full flex-col border-l border-slate-200 bg-white shadow-2xl sm:max-w-md dark:border-slate-800 dark:bg-[#111827]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Cabeçalho */}

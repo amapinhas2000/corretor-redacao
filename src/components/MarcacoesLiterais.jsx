@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 
 function segmentarTextoComErros(texto, erros) {
@@ -56,8 +56,17 @@ function segmentarTextoComErros(texto, erros) {
 
 export default function MarcacoesLiterais({ titulo, texto, erros = [] }) {
   const [erroAtivo, setErroAtivo] = useState(null);
+  const cardsRef = useRef({});
 
   const segmentos = useMemo(() => segmentarTextoComErros(texto, erros), [texto, erros]);
+
+  function selecionarErroNoTexto(erroIndex) {
+    const proximo = erroAtivo === erroIndex ? null : erroIndex;
+    setErroAtivo(proximo);
+    if (proximo !== null && cardsRef.current[proximo]) {
+      cardsRef.current[proximo].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
 
   return (
     <section
@@ -108,7 +117,7 @@ export default function MarcacoesLiterais({ titulo, texto, erros = [] }) {
                   return (
                     <mark
                       key={i}
-                      onClick={() => setErroAtivo(selecionado ? null : seg.erroIndex)}
+                      onClick={() => selecionarErroNoTexto(seg.erroIndex)}
                       title={`Desvio #${seg.erroIndex + 1}: ${erros[seg.erroIndex]?.categoria || 'Revisão'}`}
                       className={`print-mark cursor-pointer rounded px-1 py-0.5 transition-colors ${
                         selecionado
@@ -133,6 +142,9 @@ export default function MarcacoesLiterais({ titulo, texto, erros = [] }) {
               return (
                 <article
                   key={idx}
+                  ref={(el) => {
+                    cardsRef.current[idx] = el;
+                  }}
                   onClick={() => setErroAtivo(selecionado ? null : idx)}
                   className={`print-break-avoid cursor-pointer rounded-xl border p-4 transition-colors ${
                     selecionado

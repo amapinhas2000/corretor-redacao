@@ -574,7 +574,7 @@ function App() {
   ];
 
   return (
-    <div className="print-reset-container flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A] transition-colors duration-150 dark:bg-[#0B1120] dark:text-slate-100">
+    <div className="print-reset-container flex min-h-screen flex-col overflow-x-clip bg-[#F8FAFC] text-[#0F172A] transition-colors duration-150 dark:bg-[#0B1120] dark:text-slate-100">
       {/* Header de Plataforma EdTech */}
       <header className="no-print sticky top-0 z-30 border-b border-slate-200/90 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-[#0B1120]/90">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-6">
@@ -705,7 +705,7 @@ function App() {
                     type="button"
                     disabled={carregando || !step.liberada}
                     onClick={() => irParaEtapa(step.num)}
-                    className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[11px] font-semibold transition ${
+                    className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg py-1.5 text-[11px] font-semibold transition ${
                       ativa
                         ? 'bg-[#EFF6FF] text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-300'
                         : concluida
@@ -844,29 +844,48 @@ function App() {
         ) : etapa === 2 ? (
           /* ETAPA 2 — ESTÚDIO DE ESCRITA (max-w-4xl) */
           <div className="mx-auto max-w-4xl space-y-5">
-            {/* Barra de contexto acima da folha */}
+            {/* Barra de contexto acima da folha (2 linhas organizadas no mobile, tema sempre visível) */}
             <div className="mx-auto max-w-[700px] space-y-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-[#111827]">
-                <div className="flex min-w-0 flex-1 items-center gap-2.5">
+              <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-4 dark:border-slate-800 dark:bg-[#111827]">
+                {/* Linha 1: Voltar + Banca + Ver proposta e critérios */}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => irParaEtapa(1)}
+                      className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" />
+                      <span>Voltar</span>
+                    </button>
+
+                    <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${bancaTheme.badge}`}>
+                      {banca.nome}
+                    </span>
+                  </div>
+
                   <button
                     type="button"
-                    onClick={() => irParaEtapa(1)}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                    onClick={() => setPropostaPainelAberto((prev) => !prev)}
+                    aria-expanded={propostaPainelAberto}
+                    className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg bg-[#EFF6FF] px-3 py-1.5 text-xs font-semibold text-[#2563EB] transition hover:bg-blue-100 cursor-pointer dark:bg-blue-500/15 dark:text-blue-300 dark:hover:bg-blue-500/25"
                   >
-                    <ArrowLeft className="h-3.5 w-3.5" />
-                    Voltar aos temas
+                    <BookOpen className="h-3.5 w-3.5" />
+                    <span>Ver proposta e critérios</span>
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 transition-transform ${propostaPainelAberto ? 'rotate-180' : ''}`}
+                    />
                   </button>
-
-                  <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${bancaTheme.badge}`}>
-                    {banca.nome}
-                  </span>
-
-                  <p className="hidden truncate text-xs font-medium text-slate-700 sm:block dark:text-slate-200">
-                    {tema}
-                  </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5">
+                {/* Tema ativo sempre visível no mobile e desktop */}
+                <div className="rounded-xl bg-slate-50/80 px-3 py-2 text-xs leading-relaxed text-slate-700 dark:bg-slate-900/60 dark:text-slate-200">
+                  <span className="font-semibold text-slate-900 dark:text-white">Tema: </span>
+                  <span>{tema}</span>
+                </div>
+
+                {/* Linha 2: Ferramentas auxiliares (Cronômetro, Repetições, Guia de conectivos) */}
+                <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
                   <CronometroProva />
 
                   <BotaoRepeticoes
@@ -883,19 +902,6 @@ function App() {
                     <BookMarked className="h-3.5 w-3.5" />
                     <span>Guia de conectivos</span>
                   </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setPropostaPainelAberto((prev) => !prev)}
-                    aria-expanded={propostaPainelAberto}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#EFF6FF] px-3 py-1.5 text-xs font-semibold text-[#2563EB] transition hover:bg-blue-100 cursor-pointer dark:bg-blue-500/15 dark:text-blue-300 dark:hover:bg-blue-500/25"
-                  >
-                    <BookOpen className="h-3.5 w-3.5" />
-                    <span>Ver proposta e critérios</span>
-                    <ChevronDown
-                      className={`h-3.5 w-3.5 transition-transform ${propostaPainelAberto ? 'rotate-180' : ''}`}
-                    />
-                  </button>
                 </div>
               </div>
 
@@ -911,35 +917,82 @@ function App() {
                 </div>
               )}
 
-              {/* Painel expansível sem sair da folha */}
+              {/* Painel expansível rolável (max-h-[70dvh]) sem sair da folha */}
               {propostaPainelAberto && (
-                <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-600 shadow-sm dark:border-slate-800 dark:bg-[#111827] dark:text-slate-300">
-                  <div>
-                    <span className="font-bold text-slate-900 dark:text-white">Proposta ({generoExibicao}): </span>
-                    <span>{tema}</span>
+                <div className="flex max-h-[70dvh] flex-col overflow-hidden rounded-2xl border border-blue-200/80 bg-white shadow-md dark:border-blue-500/30 dark:bg-[#111827]">
+                  <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className={`rounded-full px-2 py-0.5 font-bold ${bancaTheme.badge}`}>
+                        {banca.nome}
+                      </span>
+                      <span className="font-bold text-slate-900 dark:text-white">
+                        Proposta e critérios ({generoExibicao})
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setPropostaPainelAberto(false)}
+                      aria-label="Fechar proposta"
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                      Fechar
+                    </button>
                   </div>
 
-                  {textosApoio.trim() && (
-                    <div className="border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                  <div className="space-y-3 overflow-y-auto p-4 text-xs text-slate-600 dark:text-slate-300">
+                    <div>
                       <span className="mb-1 block font-bold text-slate-900 dark:text-white">
-                        Textos de apoio:
+                        Comando da proposta:
                       </span>
-                      <p className="whitespace-pre-wrap leading-relaxed">{textosApoio}</p>
+                      <p className="leading-relaxed">{tema}</p>
                     </div>
-                  )}
 
-                  <div className="border-t border-slate-100 pt-2.5 dark:border-slate-800">
-                    <span className="mb-1.5 block font-bold text-slate-900 dark:text-white">
-                      Checklist do gênero ({generoExibicao}):
-                    </span>
-                    <ul className="space-y-1">
-                      {generoConfig.checklistEstrutural.map((item, idx) => (
-                        <li key={idx} className="flex items-start gap-1.5">
-                          <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    {textosApoio.trim() && (
+                      <div className="border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                        <span className="mb-1 block font-bold text-slate-900 dark:text-white">
+                          Textos de apoio:
+                        </span>
+                        <p className="whitespace-pre-wrap leading-relaxed">{textosApoio}</p>
+                      </div>
+                    )}
+
+                    {banca.exige_condicoes_producao &&
+                      Object.values(condicoes).some((v) => v && v.trim()) && (
+                        <div className="border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                          <span className="mb-1 block font-bold text-slate-900 dark:text-white">
+                            Condições de produção:
+                          </span>
+                          <ul className="space-y-1">
+                            {condicoes.papelSocial && (
+                              <li><strong>Quem escreve:</strong> {condicoes.papelSocial}</li>
+                            )}
+                            {condicoes.destinatario && (
+                              <li><strong>Destinatário:</strong> {condicoes.destinatario}</li>
+                            )}
+                            {condicoes.veiculo && (
+                              <li><strong>Veículo:</strong> {condicoes.veiculo}</li>
+                            )}
+                            {condicoes.assinatura && (
+                              <li><strong>Assinatura:</strong> {condicoes.assinatura}</li>
+                            )}
+                          </ul>
+                        </div>
+                      )}
+
+                    <div className="border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                      <span className="mb-1.5 block font-bold text-slate-900 dark:text-white">
+                        Checklist do gênero ({generoExibicao}):
+                      </span>
+                      <ul className="space-y-1.5">
+                        {generoConfig.checklistEstrutural.map((item, idx) => (
+                          <li key={idx} className="flex items-start gap-1.5">
+                            <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
                 </div>
               )}

@@ -139,7 +139,7 @@ export default function RedacaoEditor({
                 ? `Escreva o título para ${genero}...`
                 : 'Título da redação (opcional)...'
             }
-            className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-2xs placeholder:text-slate-400 transition focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-blue-500/15 dark:bg-[#111827] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-blue-400 ${
+            className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-base sm:text-sm text-slate-900 shadow-2xs placeholder:text-slate-400 transition focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-blue-500/15 dark:bg-[#111827] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-blue-400 ${
               exigeTitulo && !titulo.trim()
                 ? 'border-amber-300 dark:border-amber-500/50'
                 : 'border-slate-200 dark:border-slate-800'
