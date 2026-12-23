@@ -3,6 +3,7 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
+  BookMarked,
   BookOpen,
   Check,
   ChevronDown,
@@ -25,9 +26,17 @@ import {
   excluirDoHistorico,
   salvarNoHistorico,
 } from './utils/historicoStorage';
+import {
+  carregarRascunho,
+  limparRascunho,
+  salvarRascunho,
+} from './utils/rascunhoStorage';
 import BancaSelector from './components/BancaSelector';
 import PropostaForm from './components/PropostaForm';
 import RedacaoEditor from './components/RedacaoEditor';
+import CronometroProva from './components/CronometroProva';
+import { BotaoRepeticoes, PainelRepeticoes } from './components/DetectorRepeticoes';
+import GuiaRapidoDrawer from './components/GuiaRapidoDrawer';
 import TemasProntosModal from './components/TemasProntosModal';
 import CorrecaoLoading from './components/CorrecaoLoading';
 import ResultadoCorrecao from './components/ResultadoCorrecao';
@@ -65,7 +74,24 @@ function rolarTopo() {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+function formatarHoraCurta(iso) {
+  try {
+    return new Intl.DateTimeFormat('pt-BR', {
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(iso));
+  } catch {
+    return '';
+  }
+}
+
 function App() {
+  const rascunhoInicialRef = useRef(undefined);
+  if (rascunhoInicialRef.current === undefined) {
+    rascunhoInicialRef.current = carregarRascunho();
+  }
+  const rascunhoInicial = rascunhoInicialRef.current;
+
   const [temaVisual, setTemaVisual] = useState(obterTemaInicial);
   const [abaAtiva, setAbaAtiva] = useState('corretor');
   const [etapa, setEtapa] = useState(1); // 1: Tema | 2: Redação | 3: Correção
@@ -73,22 +99,40 @@ function App() {
 
   const [historico, setHistorico] = useState(() => carregarHistorico());
 
-  const [bancaId, setBancaId] = useState(BANCAS_LIST[0].id);
+  const bancaInicialId =
+    rascunhoInicial?.bancaId && editaisData.bancas[rascunhoInicial.bancaId]
+      ? rascunhoInicial.bancaId
+      : BANCAS_LIST[0].id;
+
+  const [bancaId, setBancaId] = useState(bancaInicialId);
   const banca = editaisData.bancas[bancaId];
   const bancaTheme = getBancaTheme(bancaId);
 
-  const [tema, setTema] = useState('');
-  const [textosApoio, setTextosApoio] = useState('');
-  const [generoId, setGeneroId] = useState(banca.generos_ids[0]);
-  const [generoPersonalizado, setGeneroPersonalizado] = useState('');
-  const [condicoes, setCondicoes] = useState(CONDICOES_VAZIAS);
-  const [titulo, setTitulo] = useState('');
-  const [redacao, setRedacao] = useState('');
+  const [tema, setTema] = useState(rascunhoInicial?.tema || '');
+  const [textosApoio, setTextosApoio] = useState(rascunhoInicial?.textosApoio || '');
+  const [generoId, setGeneroId] = useState(
+    rascunhoInicial?.generoId && generosData.generos[rascunhoInicial.generoId]
+      ? rascunhoInicial.generoId
+      : editaisData.bancas[bancaInicialId].generos_ids[0]
+  );
+  const [generoPersonalizado, setGeneroPersonalizado] = useState(
+    rascunhoInicial?.generoPersonalizado || ''
+  );
+  const [condicoes, setCondicoes] = useState({
+    ...CONDICOES_VAZIAS,
+    ...(rascunhoInicial?.condicoes || {}),
+  });
+  const [titulo, setTitulo] = useState(rascunhoInicial?.titulo || '');
+  const [redacao, setRedacao] = useState(rascunhoInicial?.redacao || '');
   const [linhasFolha, setLinhasFolha] = useState(0);
+  const [rascunhoSalvoEm, setRascunhoSalvoEm] = useState(rascunhoInicial?.atualizadoEm || null);
 
   const [modalTemasAberto, setModalTemasAberto] = useState(false);
   const [temaProntoAtivo, setTemaProntoAtivo] = useState(null);
   const [avisoExemplo, setAvisoExemplo] = useState(null);
+  const [repeticoesAberto, setRepeticoesAberto] = useState(false);
+  const [guiaAberto, setGuiaAberto] = useState(false);
+  const [correcaoAnterior, setCorrecaoAnterior] = useState(null);
 
   const [erros, setErros] = useState({});
   const [carregando, setCarregando] = useState(false);
@@ -119,6 +163,35 @@ function App() {
     }
   }, [temaVisual]);
 
+  // Auto-save do rascunho no localStorage com debounce de ~1s
+  useEffect(() => {
+    const temConteudo =
+      tema.trim() ||
+      textosApoio.trim() ||
+      titulo.trim() ||
+      redacao.trim() ||
+      generoPersonalizado.trim() ||
+      Object.values(condicoes).some((v) => v && v.trim());
+
+    if (!temConteudo) return;
+
+    const timer = window.setTimeout(() => {
+      const salvoEm = salvarRascunho({
+        bancaId,
+        generoId,
+        generoPersonalizado,
+        tema,
+        textosApoio,
+        condicoes,
+        titulo,
+        redacao,
+      });
+      if (salvoEm) setRascunhoSalvoEm(salvoEm);
+    }, 1000);
+
+    return () => window.clearTimeout(timer);
+  }, [bancaId, generoId, generoPersonalizado, tema, textosApoio, condicoes, titulo, redacao]);
+
   function alternarTemaVisual() {
     setTemaVisual((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }
@@ -130,6 +203,7 @@ function App() {
     setGeneroId(novaBanca.generos_ids[0]);
     setGeneroPersonalizado('');
     setTemaProntoAtivo(null);
+    setCorrecaoAnterior(null);
     setErros({});
     setErroApi(null);
   }
@@ -151,12 +225,14 @@ function App() {
       setCondicoes(CONDICOES_VAZIAS);
     }
     setTemaProntoAtivo(itemTema);
+    setCorrecaoAnterior(null);
     setErros((prev) => ({ ...prev, tema: undefined }));
     setErroApi(null);
   }
 
   function handleLimparTemaPronto() {
     setTemaProntoAtivo(null);
+    setCorrecaoAnterior(null);
     setTema('');
     setTextosApoio('');
     setCondicoes(CONDICOES_VAZIAS);
@@ -175,6 +251,7 @@ function App() {
     setTitulo(exemplo.titulo);
     setRedacao(exemplo.redacao);
     setTemaProntoAtivo(null);
+    setCorrecaoAnterior(null);
     setErros({});
     setErroApi(null);
     setAvisoExemplo(`Exemplo completo da banca ${banca.nome} carregado (tema, proposta e redação prontos).`);
@@ -293,6 +370,42 @@ function App() {
         throw new Error(mensagem);
       }
 
+      let evolucaoAnterior = null;
+      if (
+        correcaoAnterior &&
+        correcaoAnterior.banca === payload.banca &&
+        correcaoAnterior.tema === payload.tema
+      ) {
+        const notaAnt = Number(correcaoAnterior.notaTotal ?? 0);
+        const notaAtu = Number(data.nota_total ?? 0);
+        const diffTotal = Number((notaAtu - notaAnt).toFixed(1));
+        const mapaAnt = new Map(
+          (correcaoAnterior.criterios || []).map((c) => [c.id, Number(c.nota_obtida ?? 0)])
+        );
+        const criteriosDiff = (data.competencias || [])
+          .map((c) => {
+            const antVal = mapaAnt.get(c.id);
+            if (typeof antVal !== 'number') return null;
+            const delta = Number((Number(c.nota_obtida ?? 0) - antVal).toFixed(1));
+            if (delta === 0) return null;
+            return {
+              id: c.id,
+              delta,
+              notaAnterior: antVal,
+              notaAtual: Number(c.nota_obtida ?? 0),
+            };
+          })
+          .filter(Boolean);
+
+        evolucaoAnterior = {
+          notaAnterior: notaAnt,
+          notaAtual: notaAtu,
+          notaMaxima: Number(data.nota_maxima ?? correcaoAnterior.notaMaxima ?? 0),
+          diferencaTotal: diffTotal,
+          criteriosDiff,
+        };
+      }
+
       const { item, historico: novoHistorico } = salvarNoHistorico({
         banca: payload.banca,
         tema: payload.tema,
@@ -303,10 +416,12 @@ function App() {
         texto: payload.texto,
         linhasEstimadas: payload.linhasEstimadas,
         resultado: data,
+        evolucaoAnterior,
       });
 
       setHistorico(novoHistorico);
       setRelatorioAtivo(item);
+      setCorrecaoAnterior(null);
       setAbaAtiva('corretor');
       setEtapa(3);
       rolarTopo();
@@ -344,6 +459,22 @@ function App() {
 
   function handleEditarNovamente() {
     if (relatorioAtivo) {
+      const res = relatorioAtivo.resultado;
+      if (res) {
+        setCorrecaoAnterior({
+          banca: relatorioAtivo.banca,
+          tema: (relatorioAtivo.tema || '').trim(),
+          notaTotal: res.nota_total,
+          notaMaxima: res.nota_maxima,
+          percentual:
+            res.nota_maxima > 0 ? Math.round((res.nota_total / res.nota_maxima) * 100) : 0,
+          criterios: (res.competencias || []).map((c) => ({
+            id: c.id,
+            nota_obtida: c.nota_obtida,
+            nota_maxima: c.nota_maxima,
+          })),
+        });
+      }
       carregarItemNoEditor(relatorioAtivo, 2);
     } else {
       setAbaAtiva('corretor');
@@ -354,6 +485,12 @@ function App() {
   }
 
   function handleNovaRedacao() {
+    limparRascunho();
+    setRascunhoSalvoEm(null);
+    setAvisoExemplo(null);
+    setCorrecaoAnterior(null);
+    setRepeticoesAberto(false);
+    setGuiaAberto(false);
     setTema('');
     setTextosApoio('');
     setGeneroId(banca.generos_ids[0]);
@@ -430,26 +567,30 @@ function App() {
 
   const podeIrEtapa2 = tema.trim().length > 0;
   const podeIrEtapa3 = Boolean(relatorioAtivo);
-  const labelEtapaAtual = etapa === 1 ? 'Tema' : etapa === 2 ? 'Redação' : 'Correção';
+  const etapasStepper = [
+    { num: 1, label: 'Tema', liberada: true },
+    { num: 2, label: 'Redação', liberada: podeIrEtapa2 },
+    { num: 3, label: 'Correção', liberada: podeIrEtapa3 },
+  ];
 
   return (
     <div className="print-reset-container flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A] transition-colors duration-150 dark:bg-[#0B1120] dark:text-slate-100">
       {/* Header de Plataforma EdTech */}
       <header className="no-print sticky top-0 z-30 border-b border-slate-200/90 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-[#0B1120]/90">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-6">
           {/* Esquerda: Marca em Azul Royal */}
           <button
             type="button"
             onClick={handleVoltarInicio}
             disabled={carregando}
             title="Voltar para o início"
-            className="flex items-center gap-2.5 text-left transition hover:opacity-85 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none"
+            className="flex min-w-0 items-center gap-2 text-left transition hover:opacity-85 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none sm:gap-2.5"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#2563EB] text-white shadow-sm shadow-blue-600/20">
-              <FileText className="h-4.5 w-4.5" />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#2563EB] text-white shadow-sm shadow-blue-600/20 sm:h-9 sm:w-9">
+              <FileText className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
             </span>
-            <div className="leading-tight">
-              <span className="block text-sm font-bold tracking-tight text-slate-900 sm:text-base dark:text-white">
+            <div className="min-w-0 leading-tight">
+              <span className="block truncate text-sm font-bold tracking-tight text-slate-900 sm:text-base dark:text-white">
                 Corretor de Redações
               </span>
               <span className="hidden text-[11px] font-medium text-slate-500 sm:block dark:text-slate-400">
@@ -458,14 +599,10 @@ function App() {
             </div>
           </button>
 
-          {/* Centro: Stepper visual moderno (1. Tema • 2. Redação • 3. Correção) */}
+          {/* Centro: Stepper visual moderno (desktop) */}
           {abaAtiva === 'corretor' && (
             <nav aria-label="Etapas do estudo" className="hidden items-center gap-2 md:flex">
-              {[
-                { num: 1, label: 'Tema', liberada: true },
-                { num: 2, label: 'Redação', liberada: podeIrEtapa2 },
-                { num: 3, label: 'Correção', liberada: podeIrEtapa3 },
-              ].map((step, idx) => {
+              {etapasStepper.map((step, idx) => {
                 const ativa = etapa === step.num;
                 const concluida = etapa > step.num;
 
@@ -513,19 +650,20 @@ function App() {
           )}
 
           {/* Direita: Meu Progresso + Claro/Escuro */}
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               disabled={carregando}
               onClick={abaAtiva === 'historico' ? handleVoltarInicio : handleAbrirProgresso}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer disabled:opacity-50 sm:px-3 ${
                 abaAtiva === 'historico'
                   ? 'border-[#2563EB] bg-[#2563EB] text-white dark:border-blue-500 dark:bg-blue-500'
                   : 'border-slate-200 bg-white text-slate-700 shadow-2xs hover:border-blue-300 hover:text-[#2563EB] dark:border-slate-800 dark:bg-[#111827] dark:text-slate-200 dark:hover:border-blue-500/40 dark:hover:text-blue-300'
               }`}
             >
               <TrendingUp className="h-3.5 w-3.5" />
-              <span>Meu Progresso</span>
+              <span className="hidden sm:inline">Meu Progresso</span>
+              <span className="sm:hidden">Progresso</span>
               {historico.length > 0 && (
                 <span
                   className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
@@ -544,38 +682,56 @@ function App() {
               onClick={alternarTemaVisual}
               aria-label={temaVisual === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'}
               title={temaVisual === 'dark' ? 'Modo claro' : 'Modo escuro'}
-              className="inline-flex h-8.5 w-8.5 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-2xs transition hover:border-slate-300 hover:text-slate-900 cursor-pointer dark:border-slate-800 dark:bg-[#111827] dark:text-amber-400 dark:hover:border-slate-700"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-2xs transition hover:border-slate-300 hover:text-slate-900 cursor-pointer sm:h-8.5 sm:w-8.5 dark:border-slate-800 dark:bg-[#111827] dark:text-amber-400 dark:hover:border-slate-700"
             >
               {temaVisual === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
           </div>
         </div>
 
-        {/* Indicador compacto de etapas para mobile (< 768px) */}
+        {/* Stepper mobile clicável (< 768px) */}
         {abaAtiva === 'corretor' && (
-          <div className="border-t border-slate-100 px-4 py-2 md:hidden dark:border-slate-800/80">
-            <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                Etapa {etapa}/3 <span className="text-slate-400">•</span>{' '}
-                <span className="text-[#2563EB] dark:text-blue-400">{labelEtapaAtual}</span>
-              </span>
-
-              <div className="flex items-center gap-1.5" aria-hidden="true">
-                {[1, 2, 3].map((n) => (
-                  <span
-                    key={n}
-                    className={`h-1.5 rounded-full transition-all ${
-                      n < etapa
-                        ? 'w-5 bg-emerald-500'
-                        : n === etapa
-                          ? 'w-7 bg-[#2563EB] dark:bg-blue-400'
-                          : 'w-5 bg-slate-200 dark:bg-slate-800'
+          <nav
+            aria-label="Etapas do estudo (mobile)"
+            className="border-t border-slate-100 px-3 py-1.5 md:hidden dark:border-slate-800/80"
+          >
+            <div className="mx-auto grid max-w-5xl grid-cols-3 gap-1">
+              {etapasStepper.map((step) => {
+                const ativa = etapa === step.num;
+                const concluida = etapa > step.num;
+                return (
+                  <button
+                    key={step.num}
+                    type="button"
+                    disabled={carregando || !step.liberada}
+                    onClick={() => irParaEtapa(step.num)}
+                    className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[11px] font-semibold transition ${
+                      ativa
+                        ? 'bg-[#EFF6FF] text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-300'
+                        : concluida
+                          ? 'text-slate-700 hover:bg-slate-100 cursor-pointer dark:text-slate-300 dark:hover:bg-slate-800'
+                          : step.liberada
+                            ? 'text-slate-500 hover:bg-slate-100 cursor-pointer dark:text-slate-400 dark:hover:bg-slate-800'
+                            : 'text-slate-300 cursor-not-allowed dark:text-slate-600'
                     }`}
-                  />
-                ))}
-              </div>
+                  >
+                    <span
+                      className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                        concluida
+                          ? 'bg-emerald-600 text-white dark:bg-emerald-500'
+                          : ativa
+                            ? 'bg-[#2563EB] text-white dark:bg-blue-500'
+                            : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                      }`}
+                    >
+                      {concluida ? <Check className="h-2.5 w-2.5 stroke-[3]" /> : step.num}
+                    </span>
+                    <span className="truncate">{step.label}</span>
+                  </button>
+                );
+              })}
             </div>
-          </div>
+          </nav>
         )}
       </header>
 
@@ -635,6 +791,9 @@ function App() {
               onTemaChange={(v) => {
                 setTema(v);
                 if (temaProntoAtivo) setTemaProntoAtivo(null);
+                if (correcaoAnterior && v.trim() !== correcaoAnterior.tema) {
+                  setCorrecaoAnterior(null);
+                }
                 if (erros.tema) setErros((prev) => ({ ...prev, tema: undefined }));
               }}
               textosApoio={textosApoio}
@@ -707,19 +866,50 @@ function App() {
                   </p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setPropostaPainelAberto((prev) => !prev)}
-                  aria-expanded={propostaPainelAberto}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#EFF6FF] px-3 py-1.5 text-xs font-semibold text-[#2563EB] transition hover:bg-blue-100 cursor-pointer dark:bg-blue-500/15 dark:text-blue-300 dark:hover:bg-blue-500/25"
-                >
-                  <BookOpen className="h-3.5 w-3.5" />
-                  <span>Ver proposta e critérios</span>
-                  <ChevronDown
-                    className={`h-3.5 w-3.5 transition-transform ${propostaPainelAberto ? 'rotate-180' : ''}`}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <CronometroProva />
+
+                  <BotaoRepeticoes
+                    texto={redacao}
+                    aberto={repeticoesAberto}
+                    onToggle={() => setRepeticoesAberto((prev) => !prev)}
                   />
-                </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setGuiaAberto(true)}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:text-[#2563EB] cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-500/40 dark:hover:text-blue-300"
+                  >
+                    <BookMarked className="h-3.5 w-3.5" />
+                    <span>Guia de conectivos</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setPropostaPainelAberto((prev) => !prev)}
+                    aria-expanded={propostaPainelAberto}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#EFF6FF] px-3 py-1.5 text-xs font-semibold text-[#2563EB] transition hover:bg-blue-100 cursor-pointer dark:bg-blue-500/15 dark:text-blue-300 dark:hover:bg-blue-500/25"
+                  >
+                    <BookOpen className="h-3.5 w-3.5" />
+                    <span>Ver proposta e critérios</span>
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 transition-transform ${propostaPainelAberto ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                </div>
               </div>
+
+              <PainelRepeticoes
+                texto={redacao}
+                aberto={repeticoesAberto}
+                onFechar={() => setRepeticoesAberto(false)}
+              />
+
+              {rascunhoSalvoEm && (
+                <div className="flex items-center justify-end px-1 text-[11px] text-slate-400 dark:text-slate-500">
+                  <span>Rascunho salvo automaticamente às {formatarHoraCurta(rascunhoSalvoEm)}</span>
+                </div>
+              )}
 
               {/* Painel expansível sem sair da folha */}
               {propostaPainelAberto && (
@@ -844,6 +1034,7 @@ function App() {
                 textoOriginal={relatorioAtivo.texto}
                 linhasTexto={relatorioAtivo.linhasEstimadas}
                 dataCorrecao={relatorioAtivo.criadoEm}
+                evolucaoAnterior={relatorioAtivo.evolucaoAnterior}
                 onEditar={handleEditarNovamente}
                 onNovaRedacao={handleNovaRedacao}
               />
@@ -851,6 +1042,15 @@ function App() {
           </div>
         )}
       </main>
+
+      {/* Gaveta lateral de Conectivos e Estrutura */}
+      <GuiaRapidoDrawer
+        aberto={guiaAberto}
+        onFechar={() => setGuiaAberto(false)}
+        banca={banca}
+        generoConfig={generoConfig}
+        generoExibicao={generoExibicao}
+      />
 
       {/* Modal completo do Banco de Temas Prontos */}
       <TemasProntosModal

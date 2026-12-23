@@ -27,11 +27,37 @@
   }
 
   html,
-  body {
+  body,
+  html.dark,
+  html.dark body {
     background: #ffffff !important;
     color: #0f172a !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  /* Garante cards, textos e desvios totalmente legíveis mesmo imprimindo a partir do Modo Escuro */
+  html.dark section,
+  html.dark article,
+  html.dark .print-reset-container {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+
+  html.dark h1,
+  html.dark h2,
+  html.dark h3,
+  html.dark h4,
+  html.dark p,
+  html.dark li,
+  html.dark strong {
+    color: #0f172a !important;
+  }
+
+  html.dark span:not(.print-mark-badge) {
+    color: inherit;
   }
 
   .no-print {

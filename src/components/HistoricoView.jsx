@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Calendar, Eye, FileText, PencilLine, Trash2, TrendingUp } from 'lucide-react';
+import { Calendar, Eye, FileText, PencilLine, Target, Trash2, TrendingUp } from 'lucide-react';
 import { getBancaTheme } from '../utils/bancaTheme';
 
 const FILTROS_BANCA = ['TODAS', 'ENEM', 'UNESPAR', 'UEM'];
@@ -247,6 +247,60 @@ export default function HistoricoView({
     return { totalFiltrado: itensFiltrados.length, mediaPct, maiorLabel, porBanca };
   }, [historico, itensFiltrados]);
 
+  const resumoCompetencias = useMemo(() => {
+    const bancaAlvo = filtroBanca !== 'TODAS' ? filtroBanca : historico[0]?.banca || null;
+    if (!bancaAlvo) return null;
+
+    const listaBanca = historico.filter(
+      (i) =>
+        i.banca === bancaAlvo &&
+        Array.isArray(i.resultado?.competencias) &&
+        i.resultado.competencias.length > 0
+    );
+    if (listaBanca.length === 0) return null;
+
+    const mapa = new Map();
+    for (const item of listaBanca) {
+      for (const comp of item.resultado.competencias) {
+        const atual = mapa.get(comp.id) || {
+          id: comp.id,
+          nome: comp.nome,
+          soma: 0,
+          qtd: 0,
+          maximo: comp.nota_maxima,
+        };
+        atual.soma += Number(comp.nota_obtida ?? 0);
+        atual.qtd += 1;
+        mapa.set(comp.id, atual);
+      }
+    }
+
+    const criterios = Array.from(mapa.values()).map((c) => {
+      const media = c.qtd > 0 ? c.soma / c.qtd : 0;
+      const percentual = c.maximo > 0 ? Math.min(100, Math.round((media / c.maximo) * 100)) : 0;
+      return {
+        ...c,
+        media,
+        mediaFormatada:
+          bancaAlvo === 'UNESPAR' ? media.toFixed(1).replace('.', ',') : String(Math.round(media)),
+        maximoFormatado: formatarNota(c.maximo, bancaAlvo),
+        percentual,
+      };
+    });
+
+    let menor = criterios[0];
+    for (const c of criterios) {
+      if (c.percentual < menor.percentual) menor = c;
+    }
+
+    return {
+      banca: bancaAlvo,
+      totalAnalisadas: listaBanca.length,
+      criterios,
+      maiorPontoMelhoria: menor,
+    };
+  }, [historico, filtroBanca]);
+
   return (
     <div className="space-y-5">
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-[#111827]">
@@ -340,6 +394,77 @@ export default function HistoricoView({
             </div>
             <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-3 dark:border-slate-800 dark:bg-slate-900/60">
               <GraficoEvolucaoSVG pontos={pontosEvolucao} />
+            </div>
+          </div>
+        )}
+
+        {/* Evolução por competência / critério */}
+        {resumoCompetencias && (
+          <div className="mt-5 border-t border-slate-100 pt-5 dark:border-slate-800">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  Média por competência ({resumoCompetencias.banca})
+                </h3>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Baseado em {resumoCompetencias.totalAnalisadas}{' '}
+                  {resumoCompetencias.totalAnalisadas === 1 ? 'redação corrigida' : 'redações corrigidas'} nesta banca
+                </p>
+              </div>
+
+              {resumoCompetencias.maiorPontoMelhoria && (
+                <div className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-200">
+                  <Target className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <span>
+                    Maior ponto de melhoria:{' '}
+                    <strong>
+                      {resumoCompetencias.maiorPontoMelhoria.id} ({resumoCompetencias.maiorPontoMelhoria.mediaFormatada}/
+                      {resumoCompetencias.maiorPontoMelhoria.maximoFormatado})
+                    </strong>
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {resumoCompetencias.criterios.map((c) => {
+                const ehMenor = resumoCompetencias.maiorPontoMelhoria?.id === c.id;
+                return (
+                  <div
+                    key={c.id}
+                    className={`rounded-xl border p-3 ${
+                      ehMenor
+                        ? 'border-amber-200 bg-amber-50/40 dark:border-amber-500/30 dark:bg-amber-500/10'
+                        : 'border-slate-200 bg-[#F8FAFC] dark:border-slate-800 dark:bg-slate-900/60'
+                    }`}
+                  >
+                    <div className="flex items-baseline justify-between gap-2 text-xs">
+                      <span className="truncate font-semibold text-slate-800 dark:text-slate-100">
+                        <span className="font-mono font-bold text-[#2563EB] dark:text-blue-400">
+                          {c.id}
+                        </span>{' '}
+                        — {c.nome}
+                      </span>
+                      <span className="shrink-0 font-bold tabular-nums text-slate-900 dark:text-white">
+                        {c.mediaFormatada}
+                        <span className="font-normal text-slate-400">/{c.maximoFormatado}</span>
+                      </span>
+                    </div>
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-800">
+                      <div
+                        className={`h-full rounded-full ${
+                          c.percentual >= 75
+                            ? 'bg-emerald-600 dark:bg-emerald-500'
+                            : c.percentual >= 50
+                              ? 'bg-[#2563EB] dark:bg-blue-400'
+                              : 'bg-amber-500'
+                        }`}
+                        style={{ width: `${c.percentual}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}

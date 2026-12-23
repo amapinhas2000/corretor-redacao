@@ -31,6 +31,7 @@ export function salvarNoHistorico({
   texto,
   linhasEstimadas,
   resultado,
+  evolucaoAnterior = null,
 }) {
   const novoItem = {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -44,6 +45,7 @@ export function salvarNoHistorico({
     texto,
     linhasEstimadas: linhasEstimadas || null,
     resultado,
+    ...(evolucaoAnterior ? { evolucaoAnterior } : {}),
   };
 
   const atual = carregarHistorico();
